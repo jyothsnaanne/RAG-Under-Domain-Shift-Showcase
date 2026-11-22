@@ -58,6 +58,16 @@ The non-generative system loses 9.3 points more than the generative one (95% int
 
 Each result is one run. The intervals describe the sampling of test questions, not the run-to-run variation of the language model, which is not perfectly repeatable even at temperature 0.
 
+## Screenshots
+
+**Audience or end user: the class demo page.** Pick a test question (grouped by which system got it right) or type one; the page shows the BM25 passages, the reader's span and Nova Lite's answer side by side, with the reference answer and BERTScore for test questions.
+
+![Class demo page, domain A](docs/images/screenshot-showcase-domain-a.png)
+
+**Operator / audience: the AWS page.** The same question sent to plain RAG and to the agent on AWS; the agent's answer comes with a "grounded" badge, its tool calls, latency and cost. (Paper author names in the passage are covered with a bar.)
+
+![AWS page, plain RAG vs agent](docs/images/screenshot-aws-agent.png)
+
 ## Skills demonstrated
 
 | Area | What I did |
