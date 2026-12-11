@@ -14,7 +14,7 @@ I built two question-answering systems and tested each one on general text (SQuA
 
 | User | What they do | What they see |
 |---|---|---|
-| **Researcher / evaluator** (the person grading or reviewing the study) | Opens the notebook `notebooks/final_project.ipynb` | Results tables with confidence intervals, every test question sorted into four groups (both right, only one right, both wrong) with examples, and the error analysis |
+| **Researcher / evaluator** (the person grading or reviewing the study) | Opens the results files (`results/analysis.md`, `results/findings.md`) | Results tables with confidence intervals, significance tests and the error analysis |
 | **Audience or end user** (someone watching a demo) | Opens a local web page, picks a test question or types one | The retrieved passages, the non-generative answer, the generative answer, and for test questions the reference answer and BERTScore. A second page on AWS shows plain RAG next to the agent and the agent's steps |
 | **Operator** (the person running it on AWS) | Deploys with one command, watches CloudWatch | Latency, tokens and cost per question for each system, plus a budget alert |
 
@@ -150,7 +150,7 @@ About **USD 2.4** of model calls was recorded for the whole study in the saved r
 src/rds/       data, retrieval, reader, generative, agent, evaluation, api
 infra/         AWS CDK app and the Glue job
 scripts/       experiments, ingestion, the notebook builder, the two demos, diagram and formula generators
-notebooks/     the final notebook (runs end to end from saved results)
+notebooks/     the Colab notebook for training the readers
 tests/         67 offline tests (no AWS account needed)
 results/       measured results and analysis
 docs/          guides, formulas, diagram, demo evidence

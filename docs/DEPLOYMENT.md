@@ -118,7 +118,6 @@ $r = "us-east-2"
 .venv\Scripts\python.exe scripts/run_experiments.py --systems agent --experiments exp1 --retriever bm25 --region $r --out-dir results/bm25
 .venv\Scripts\python.exe scripts/cache_bertscores.py          # per-question BERTScores the notebook reads
 .venv\Scripts\python.exe scripts/analyze_results.py           # confidence intervals and error kinds
-.venv\Scripts\python.exe scripts/build_notebook.py            # builds and runs notebooks/final_project.ipynb
 ```
 
 Run a cheap trial first (`--limit 20`). Predictions are saved after every question, so an interrupted run resumes.
