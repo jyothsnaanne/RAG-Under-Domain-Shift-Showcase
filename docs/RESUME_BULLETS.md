@@ -28,10 +28,10 @@ Every number below was measured in this project. The right-hand column of the se
 
 | Number | Source |
 |---|---|
-| 75.2 to 35.9, 86.0 to 56.1, drops 39.3 and 29.9, gap 9.3 [3.0, 15.8] | `results/analysis.md`, `results/findings.md` section 5, notebook section 5 |
+| 75.2 to 35.9, 86.0 to 56.1, drops 39.3 and 29.9, gap 9.3 [3.0, 15.8] | `results/analysis.md`, `results/findings.md` section 5 |
 | 500 and 539 questions; 1,039 total | `results/findings.md` section 5 |
-| 262 wrong, 69 retrieval missed, 193 misread | notebook section 6.3 (BM25, cutoff 60) |
-| BERTScore up to 92 for a wrong number | notebook section 6.4 (19.3% answered as 15.2%) |
+| 262 wrong, 69 retrieval missed, 193 misread | `results/analysis.md` (BM25, cutoff 60) |
+| BERTScore up to 92 for a wrong number | `results/analysis.md` (19.3% answered as 15.2%) |
 | About 25 resources, 2 minutes | the synthesized CDK template; the second stack deployment took 110 seconds |
 | 87 tool calls, USD 0.22 | the first agent trial (`aidlc-docs/audit.md`) |
 | 87.0% vs 68.8%, 11.3 [8.1, 14.4] | `results/retrieval_bm25.json`, `results/retrieval_bedrock_kb.json`, `results/analysis.md` |

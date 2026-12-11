@@ -7,7 +7,7 @@ Steps 1 to 3 need no AWS account. Steps 4 to 8 create AWS resources and cost a l
 ## 0. Prerequisites
 
 - Python 3.11 or newer (tested on 3.13) and Node.js 20 or newer (for the AWS CDK).
-- An NVIDIA GPU is optional. The readers trained in about 6 minutes in total on a workstation GPU; on a CPU it is much slower, and `notebooks/train_reader_colab.ipynb` runs the same training on Google Colab.
+- An NVIDIA GPU is optional. The readers trained in about 6 minutes in total on a workstation GPU; on a CPU it is much slower.
 - For AWS: an account with credentials configured (`aws configure` or SSO) and **Bedrock model access** to **Amazon Titan Text Embeddings V2** and **Amazon Nova Lite** in your Region. Turning a model on is free; you pay per use.
 - Your organisation may restrict Regions. Mine blocked CloudFormation, Knowledge Bases and Glue in us-east-1, so I used **us-east-2**.
 
@@ -16,9 +16,9 @@ Steps 1 to 3 need no AWS account. Steps 4 to 8 create AWS resources and cost a l
 ```powershell
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cu128   # GPU build; pick the CUDA version for your card, or skip for CPU
-.venv\Scripts\python.exe -m pip install -e ".[retrieval,reader,eval,agent,aws,notebook,dev]"
+.venv\Scripts\python.exe -m pip install -e ".[retrieval,reader,eval,agent,aws,analysis,dev]"
 $env:PYTHONPATH = "src"
-.venv\Scripts\python.exe -m pytest -q          # 67 tests: data, retrieval, reader, RAG, agent loop, API, infrastructure rules, notebook
+.venv\Scripts\python.exe -m pytest -q          # 67 tests: data, retrieval, reader, RAG, agent loop, API, infrastructure rules
 .venv\Scripts\python.exe -m ruff check .       # lint
 ```
 
@@ -109,14 +109,14 @@ Put the printed **Agent ARN** into `infra/deploy.local.json` as `agentRuntimeArn
 
 The agent's first call after a deployment takes about 13 seconds; later calls take about 4 seconds. The CloudWatch dashboard `rag-domain-shift` shows latency, tokens and cost for each system.
 
-## 8. Run the study and build the notebook
+## 8. Run the study
 
 ```powershell
 $r = "us-east-2"
 .venv\Scripts\python.exe scripts/run_experiments.py --systems lexical,extractive,rag --retriever bm25 --region $r --out-dir results/bm25 --bertscore
 .venv\Scripts\python.exe scripts/run_experiments.py --systems lexical,extractive,rag --retriever bedrock_kb --kb-id <KnowledgeBaseId> --region $r --out-dir results/kb --bertscore
 .venv\Scripts\python.exe scripts/run_experiments.py --systems agent --experiments exp1 --retriever bm25 --region $r --out-dir results/bm25
-.venv\Scripts\python.exe scripts/cache_bertscores.py          # per-question BERTScores the notebook reads
+.venv\Scripts\python.exe scripts/cache_bertscores.py          # per-question BERTScores the analysis reads
 .venv\Scripts\python.exe scripts/analyze_results.py           # confidence intervals and error kinds
 ```
 

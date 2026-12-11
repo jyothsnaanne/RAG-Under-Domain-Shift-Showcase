@@ -1,8 +1,8 @@
-"""Fill results/bertscore_cache.json with per-question BERTScore F1 for the runs the final notebook uses.
+"""Fill results/bertscore_cache.json with per-question BERTScore F1 for the runs the analysis uses.
 
   python scripts/cache_bertscores.py        # about 2 minutes on a GPU; already cached runs are skipped
 
-The notebook (notebooks/final_project.ipynb) reads this cache, so it runs end to end without the scoring model.
+The analysis reads this cache, so it runs end to end without the scoring model.
 """
 from __future__ import annotations
 

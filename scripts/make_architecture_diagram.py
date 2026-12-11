@@ -34,7 +34,7 @@ def icon(ax, kind, x, y, c):
     if kind == "person":
         ax.add_patch(Circle((x + 3, y + 4.4), 1.3, color=c))
         ax.add_patch(Wedge((x + 3, y + 0.6), 2.6, 0, 180, color=c))
-    elif kind == "notebook":
+    elif kind == "scripts":
         ax.add_patch(Rectangle((x + 0.8, y), 4.4, 6, fc="white", ec=c, lw=1.2))
         for k in range(4):
             ax.plot([x + 1.6, x + 4.4], [y + 1 + k * 1.2] * 2, color=c, lw=0.9)
@@ -97,9 +97,9 @@ def icon(ax, kind, x, y, c):
 
 # id: (x centre, y centre, width, icon, title, subtitle, lane)
 NODES = {
-    "res": (34, 90, 40, "person", "Researcher", "reads the notebook and the results", "PEOPLE"),
+    "res": (34, 90, 40, "person", "Researcher", "reads the results", "PEOPLE"),
     "aud": (104, 90, 46, "person", "Audience or user", "asks questions on a web page or the API", "PEOPLE"),
-    "nb": (24, 70, 28, "notebook", "Notebook and scripts", "run on a laptop with a GPU", "SERVING"),
+    "nb": (24, 70, 28, "scripts", "Scripts", "run on a laptop with a GPU", "SERVING"),
     "show": (60, 70, 28, "web", "Showcase page", "reader and Nova Lite side by side", "SERVING"),
     "api": (94, 70, 24, "gateway", "API Gateway", "API key and rate limit", "SERVING"),
     "lam": (128, 70, 28, "lambda", "Lambda /ask", "plain RAG: retrieve, then answer", "SERVING"),

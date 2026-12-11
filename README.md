@@ -26,7 +26,7 @@ I built two question-answering systems and tested each one on general text (SQuA
 - A **Strands agent** on Amazon Bedrock AgentCore Runtime with search, read and grounding-check tools, a code guardrail, a limit of 8 tool calls and retries.
 - An AWS platform defined as code with CDK: S3, a Glue ETL job, a Bedrock Knowledge Base on S3 Vectors, Lambda, API Gateway with an API key, CloudWatch metrics and a budget.
 - A comparison of BM25 against the Knowledge Base on identical chunks.
-- Two web demos, 67 offline tests, and a notebook with its outputs saved (it re-runs from the saved model outputs, which the scripts regenerate).
+- Two web demos, 67 offline tests, and saved result files (the scripts regenerate the raw model outputs).
 
 ## Results
 
@@ -68,7 +68,7 @@ The non-generative system loses 9.3 points more than the generative one (95% int
 | Both wrong | 43 | 223 |
 
 - **Why the generative system's answers are wrong.** In COVID-QA, 262 generative answers were wrong. For 69 of them retrieval missed the right passage; for 193 the passage was retrieved and the answer was still wrong. In SQuAD it was 29 missed and 52 not.
-- **BERTScore can be fooled.** It scored "2015" against the reference "2009" at 86 and "35 %" against "42 %" at 86. The notebook lists 16 such wrong-number answers (each system counted separately).
+- **BERTScore can be fooled.** It scored "2015" against the reference "2009" at 86 and "35 %" against "42 %" at 86. The error analysis lists 16 such wrong-number answers (each system counted separately).
 - **More data from the new domain helps, but not equally.** On COVID-QA the reader trained only on COVID-QA scored 35.9 (1,480 training questions are few); trained on SQuAD first and then COVID-QA it scored 52.4. Nova Lite with SQuAD examples scored 53.4 and with COVID-QA examples 56.1.
 - **Retrieval.** BM25 beat the Bedrock Knowledge Base: recall@5 was 92.4% vs 87.2% on SQuAD and 87.0% vs 68.8% on COVID-QA.
 - **The agent did not beat plain RAG** (BERTScore 77.3 and 46.8 against 86.0 and 56.1 with BM25). With BM25 it reached its 8-call limit on 7.2% (SQuAD) and 7.8% (COVID-QA) of questions and said "I don't know", in most of those cases after it had already retrieved the right passage.
@@ -118,14 +118,14 @@ Short version (needs Python and the data download, no AWS):
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install -e ".[retrieval,reader,eval,agent,aws,notebook,dev]"
+.venv\Scripts\python.exe -m pip install -e ".[retrieval,reader,eval,agent,aws,analysis,dev]"
 $env:PYTHONPATH = "src"
 .venv\Scripts\python.exe -m pytest -q                          # 67 offline tests
 .venv\Scripts\python.exe -m rds.data.etl                       # downloads SQuAD and COVID-QA
 .venv\Scripts\python.exe scripts/run_retrieval_eval.py --retriever bm25
 ```
 
-The full path (train the readers, deploy to AWS, run the experiments, build the notebook, tear down) is in **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**. The raw model outputs are not in this repository (they contain dataset questions and answers); the scripts regenerate them.
+The full path (train the readers, deploy to AWS, run the experiments, tear down) is in **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**. The raw model outputs are not in this repository (they contain dataset questions and answers); the scripts regenerate them.
 
 ## Cost
 
@@ -149,8 +149,7 @@ About **USD 2.4** of model calls was recorded for the whole study in the saved r
 ```
 src/rds/       data, retrieval, reader, generative, agent, evaluation, api
 infra/         AWS CDK app and the Glue job
-scripts/       experiments, ingestion, the notebook builder, the two demos, diagram and formula generators
-notebooks/     the Colab notebook for training the readers
+scripts/       experiments, ingestion, the two demos, diagram and formula generators
 tests/         67 offline tests (no AWS account needed)
 results/       measured results and analysis
 docs/          guides, formulas, diagram, demo evidence

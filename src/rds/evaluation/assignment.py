@@ -35,7 +35,7 @@ def bertscores(rows: list[dict], run_id: str, cache_path: str | Path = "results/
                compute: Callable[[list[str], list[list[str]]], list[float]] | None = None) -> list[float]:
     """Per-question BERTScore F1 (0-100, rescaled with the standard baseline), cached in a JSON file.
 
-    The cache makes the notebook run in seconds without the roberta-large model; a missing entry is computed
+    The cache makes the analysis run in seconds without the roberta-large model; a missing entry is computed
     (GPU or CPU, about a minute) and saved."""
     cache_file = Path(cache_path)
     cache = json.loads(cache_file.read_text(encoding="utf-8")) if cache_file.exists() else {}
