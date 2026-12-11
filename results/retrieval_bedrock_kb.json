@@ -1,0 +1,40 @@
+{
+  "squad": {
+    "retriever": "bedrock_kb",
+    "collection_chunks": 2229,
+    "questions": 500,
+    "recall@1": 0.676,
+    "recall@5": 0.872,
+    "recall@10": 0.926,
+    "recall@5_by_qtype": {
+      "how": 0.931,
+      "other": 1.0,
+      "what": 0.874,
+      "when": 0.912,
+      "where": 0.87,
+      "which": 0.758,
+      "who": 0.839,
+      "why": 0.857
+    },
+    "seconds": 441.2
+  },
+  "covidqa": {
+    "retriever": "bedrock_kb",
+    "collection_chunks": 778,
+    "questions": 539,
+    "recall@1": 0.4471,
+    "recall@5": 0.6883,
+    "recall@10": 0.7718,
+    "recall@5_by_qtype": {
+      "how": 0.753,
+      "other": 0.857,
+      "what": 0.658,
+      "when": 0.769,
+      "where": 0.5,
+      "which": 0.789,
+      "who": 0.8,
+      "why": 0.895
+    },
+    "seconds": 538.7
+  }
+}

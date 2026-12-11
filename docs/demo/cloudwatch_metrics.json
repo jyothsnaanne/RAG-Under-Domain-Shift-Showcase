@@ -1,0 +1,60 @@
+{
+  "window_hours": 3,
+  "namespace": "RagDomainShift",
+  "metrics": {
+    "bedrock_rag": {
+      "LatencyMs": {
+        "calls": 11,
+        "sum": 6064.2390839999925,
+        "average": 551.2944621818175
+      },
+      "InputTokens": {
+        "calls": 11,
+        "sum": 20770.0,
+        "average": 1888.1818181818182
+      },
+      "OutputTokens": {
+        "calls": 11,
+        "sum": 277.0,
+        "average": 25.181818181818183
+      },
+      "CostUSD": {
+        "calls": 11,
+        "sum": 0.0013126799999999999,
+        "average": 0.00011933454545454544
+      }
+    },
+    "agentic_rag": {
+      "LatencyMs": {
+        "calls": 5,
+        "sum": 21044.519766999998,
+        "average": 4208.903953399999
+      },
+      "InputTokens": {
+        "calls": 5,
+        "sum": 44790.0,
+        "average": 8958.0
+      },
+      "OutputTokens": {
+        "calls": 5,
+        "sum": 1957.0,
+        "average": 391.4
+      },
+      "CostUSD": {
+        "calls": 5,
+        "sum": 0.0031570800000000005,
+        "average": 0.0006314160000000001
+      },
+      "ToolCalls": {
+        "calls": 5,
+        "sum": 15.0,
+        "average": 3.0
+      },
+      "Retries": {
+        "calls": 5,
+        "sum": 0.0,
+        "average": 0.0
+      }
+    }
+  }
+}

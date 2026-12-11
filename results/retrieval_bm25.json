@@ -1,0 +1,40 @@
+{
+  "squad": {
+    "retriever": "bm25",
+    "collection_chunks": 2229,
+    "questions": 500,
+    "recall@1": 0.768,
+    "recall@5": 0.924,
+    "recall@10": 0.956,
+    "recall@5_by_qtype": {
+      "how": 0.983,
+      "other": 1.0,
+      "what": 0.912,
+      "when": 0.971,
+      "where": 0.957,
+      "which": 0.879,
+      "who": 0.911,
+      "why": 0.857
+    },
+    "seconds": 1.2
+  },
+  "covidqa": {
+    "retriever": "bm25",
+    "collection_chunks": 778,
+    "questions": 539,
+    "recall@1": 0.6605,
+    "recall@5": 0.8701,
+    "recall@10": 0.9147,
+    "recall@5_by_qtype": {
+      "how": 0.888,
+      "other": 0.714,
+      "what": 0.854,
+      "when": 1.0,
+      "where": 0.812,
+      "which": 1.0,
+      "who": 1.0,
+      "why": 0.947
+    },
+    "seconds": 0.4
+  }
+}

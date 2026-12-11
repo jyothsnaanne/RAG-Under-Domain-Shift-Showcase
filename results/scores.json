@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "commit": "unknown",
+    "retriever": "bm25",
+    "model_id": "us.amazon.nova-lite-v1:0",
+    "k": 5,
+    "limit": null
+  },
+  "scores": {
+    "exp1__lexical__train-none__test-squad__bm25": {
+      "n": 500,
+      "exact_match": 0.0,
+      "token_f1": 14.81,
+      "recall@5": 92.4,
+      "abstain_rate": 0,
+      "avg_pred_words": 30.2,
+      "errors": {
+        "retrieval_miss": 38,
+        "answer_error": 435
+      }
+    },
+    "exp1__lexical__train-none__test-covidqa__bm25": {
+      "n": 539,
+      "exact_match": 0.93,
+      "token_f1": 31.21,
+      "recall@5": 87.01,
+      "abstain_rate": 0,
+      "avg_pred_words": 30.8,
+      "errors": {
+        "retrieval_miss": 70,
+        "answer_error": 328
+      }
+    }
+  }
+}

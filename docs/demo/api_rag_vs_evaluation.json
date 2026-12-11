@@ -1,0 +1,92 @@
+[
+  {
+    "domain": "squad",
+    "question": "How old most a person be to apply to be an MSP?",
+    "evaluation_answer": "over the age of 18",
+    "api_answer": "over the age of 18",
+    "same": true,
+    "http": 200,
+    "seconds": 2.1
+  },
+  {
+    "domain": "squad",
+    "question": "What has to accounted for that causes no net force being the cause of constant velocity motion?",
+    "evaluation_answer": "kinetic friction",
+    "api_answer": "kinetic friction",
+    "same": true,
+    "http": 200,
+    "seconds": 0.9
+  },
+  {
+    "domain": "squad",
+    "question": "How far is Fresno City College from the Tower District?",
+    "evaluation_answer": "one-half mile",
+    "api_answer": "one-half mile",
+    "same": true,
+    "http": 200,
+    "seconds": 0.9
+  },
+  {
+    "domain": "squad",
+    "question": "What is a popular strolling destination for the Varsovians?",
+    "evaluation_answer": "Krasiński Palace Garden",
+    "api_answer": "Krasiński Palace Garden",
+    "same": true,
+    "http": 200,
+    "seconds": 1.0
+  },
+  {
+    "domain": "squad",
+    "question": "What did 'Da Yuan Tong Zhi' mean?",
+    "evaluation_answer": "the comprehensive institutions of the Great Yuan",
+    "api_answer": "the comprehensive institutions of the Great Yuan",
+    "same": true,
+    "http": 200,
+    "seconds": 1.0
+  },
+  {
+    "domain": "covidqa",
+    "question": "What is the main cause of HIV-1 infection in children?",
+    "evaluation_answer": "MTCT",
+    "api_answer": "mother-to-child transmission (MTCT)",
+    "same": false,
+    "http": 200,
+    "seconds": 0.9
+  },
+  {
+    "domain": "covidqa",
+    "question": "What plays the crucial role in the Mother to Child Transmission of HIV-1 and what increases the risk",
+    "evaluation_answer": "DC-SIGNR plays a crucial role in MTCT of HIV-1 and that impaired placental DC-SIGNR expression increases risk of transmission",
+    "api_answer": "DC-SIGNR plays a crucial role in MTCT of HIV-1 and that impaired placental DC-SIGNR expression increases risk of transmission",
+    "same": true,
+    "http": 200,
+    "seconds": 0.8
+  },
+  {
+    "domain": "covidqa",
+    "question": "How many children were infected by HIV-1 in 2008-2009, worldwide?",
+    "evaluation_answer": "more than 400,000",
+    "api_answer": "more than 400,000",
+    "same": true,
+    "http": 200,
+    "seconds": 0.8
+  },
+  {
+    "domain": "covidqa",
+    "question": "What is the role of C-C Motif Chemokine Ligand 3 Like 1 (CCL3L1) in mother to child transmission of HIV-1?",
+    "evaluation_answer": "High copy numbers of CCL3L1 are associated with lower risk of MTCT of HIV-1 among South African infants",
+    "api_answer": "High copy numbers of CCL3L1 are associated with higher chemokine production and lower risk of MTCT of HIV-1 among South African infants",
+    "same": false,
+    "http": 200,
+    "seconds": 0.8
+  },
+  {
+    "domain": "covidqa",
+    "question": "What is DC-GENR and where is  it expressed?",
+    "evaluation_answer": "DC-SIGNR is expressed in placental capillary endothelial cells",
+    "api_answer": "DC-SIGNR is organized in three distinct domains, an N-terminal cytoplasmic tail, a repeat region containing seven repeat of 23 amino acids and a C-terminal domain implicated in pathogen binding. Alternative splicing of DC-SIGNR gene leads to the production of a highly diversify isoforms repertoire which includes membrane-bound and soluble isoforms [3] . It has been proposed that interaction between DC-SIGNR and HIV-1 might enhance viral transfer to other susceptible cell types [2] but DC-SIGNR can also internalize and mediate proteasome-dependant degradation of viruses [4] that may differently affect the outcome of infection.",
+    "same": false,
+    "http": 200,
+    "seconds": 1.4
+  }
+]

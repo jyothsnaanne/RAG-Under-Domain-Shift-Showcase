@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Non-generative vs generative QA</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1b1f24; --muted:#5b6570; --line:#d9dee4; --ng:#4C78A8; --g:#F58518; --ok:#1f7a3d; --bad:#b3261e;
+          --c0:#59A14F; --c1:#4C78A8; --c2:#F58518; --c3:#B07AA1; --mark-ng:#cfe0f3; --mark-g:#fde2c4; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12161b; --card:#1b2128; --ink:#e8ecf0; --muted:#9aa5b1; --line:#2e3742; --ng:#7fb0e3; --g:#f6a758; --ok:#5cc07d; --bad:#ff8b82;
+          --mark-ng:#26435f; --mark-g:#5a3a17; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { max-width:1280px; margin:0 auto; padding:20px 16px 48px; }
+  h1 { font-size:1.45rem; margin:0 0 2px; } .sub { color:var(--muted); margin:0 0 14px; }
+  .tabs { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+  .tab { padding:8px 14px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); font:inherit; cursor:pointer; }
+  .tab[aria-pressed=true] { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .groups { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-bottom:14px; } @media (max-width:900px) { .groups { grid-template-columns:1fr 1fr; } }
+  .grp { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 10px; } .grp h3 { margin:0 0 6px; font-size:.82rem; }
+  .grp h3 span { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; }
+  .grp button { display:block; width:100%; text-align:left; margin-bottom:5px; padding:5px 7px; font:inherit; font-size:.8rem; color:var(--muted); background:transparent; border:1px solid var(--line); border-radius:6px; cursor:pointer; }
+  .grp button:hover { color:var(--ink); border-color:var(--muted); }
+  form { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px; }
+  input[type=text] { flex:1 1 460px; padding:10px 12px; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:8px; }
+  button.go { padding:10px 18px; font:inherit; background:var(--ink); color:var(--bg); border:1px solid var(--ink); border-radius:8px; cursor:pointer; } button:disabled { opacity:.5; cursor:wait; }
+  label.opt { color:var(--muted); font-size:.85rem; display:flex; align-items:center; gap:6px; margin-bottom:12px; }
+  #bar { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin-bottom:12px; display:none; }
+  #bar b.tag { color:#fff; padding:1px 9px; border-radius:99px; font-size:.78rem; margin-right:8px; }
+  .cols { display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:14px; } @media (max-width:1000px) { .cols { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; min-height:160px; }
+  .card h2 { font-size:1rem; margin:0 0 2px; } .card.ng h2 { color:var(--ng); } .card.g h2 { color:var(--g); } .note { color:var(--muted); font-size:.82rem; margin:0 0 10px; }
+  .answer { font-size:1.2rem; font-weight:600; margin:6px 0; overflow-wrap:anywhere; } .meta { color:var(--muted); font-size:.82rem; }
+  .pass { border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-bottom:8px; } .pass.gold { border-color:var(--ok); }
+  .pass .hd { font-size:.78rem; color:var(--muted); display:flex; gap:8px; flex-wrap:wrap; margin-bottom:4px; } .pass .tx { font-size:.85rem; max-height:150px; overflow:auto; overflow-wrap:anywhere; position:relative; }
+  .badge { font-size:.72rem; padding:0 7px; border-radius:99px; border:1px solid currentColor; white-space:nowrap; display:inline-block; } .ok { color:var(--ok); } .bad { color:var(--bad); }
+  mark.ng { background:var(--mark-ng); color:inherit; } mark.g { background:var(--mark-g); color:inherit; }
+  .spin { color:var(--muted); } .err { color:var(--bad); }
+  footer { margin-top:20px; color:var(--muted); font-size:.82rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Non-generative vs generative question answering</h1>
+  <p class="sub">Same question, same BM25 passages. Left: what was retrieved. Middle: a fine-tuned DistilBERT that only picks a span of the passages (non-generative). Right: Amazon Nova Lite that writes the answer from the passages and three examples (generative).</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="groups" id="groups"></div>
+  <form id="f">
+    <input id="q" type="text" maxlength="500" placeholder="Ask a question, or click a test question above" required>
+    <button class="go" id="go" type="submit">Ask both systems</button>
+  </form>
+  <label class="opt"><input type="checkbox" id="saved"> Use the saved generative answer (no internet; test questions only)</label>
+  <div id="bar"></div>
+  <div class="cols">
+    <section class="card"><h2>Retrieved passages</h2><p class="note">BM25, top 5 chunks from this domain's documents</p><div id="pass" class="meta">Waiting for a question.</div></section>
+    <section class="card ng"><h2>Non-generative</h2><p class="note">DistilBERT trained on this domain: picks a span, writes nothing</p><div id="ng" class="meta">Waiting for a question.</div></section>
+    <section class="card g"><h2>Generative</h2><p class="note">Nova Lite with 3 examples from this domain</p><div id="g" class="meta">Waiting for a question.</div></section>
+  </div>
+  <footer>Test questions come from each domain's test set, so the reference answer and BERTScore are known; typed questions are answered live but have no reference. BERTScore at or above 60 counts as right in the error analysis.</footer>
+</main>
+<script>
+const DOMAINS = __DOMAINS__, OFFLINE = __OFFLINE__;
+const COLORS = ["--c0", "--c1", "--c2", "--c3"];
+let domain = Object.keys(DOMAINS)[0], SAMPLES = {}, GROUPS = [];
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function put(box, node) { box.replaceChildren(node); }
+if (OFFLINE) { $("saved").checked = true; $("saved").disabled = true; }
+
+function renderTabs() {
+  $("tabs").replaceChildren(...Object.entries(DOMAINS).map(([k, name]) => {
+    const b = el("button", "tab", name); b.type = "button"; b.setAttribute("aria-pressed", k === domain);
+    b.onclick = () => { domain = k; renderTabs(); renderGroups(); }; return b; }));
+}
+function renderGroups() {
+  $("groups").replaceChildren(...GROUPS.map((g, i) => {
+    const box = el("div", "grp"), h = el("h3", "", g), sw = el("span"); sw.style.background = `var(${COLORS[i]})`; h.prepend(sw); box.appendChild(h);
+    ((SAMPLES[domain] || {})[g] || []).forEach((s) => { const q = s.question, b = el("button", "", q.length > 62 ? q.slice(0, 59) + "..." : q); b.type = "button"; b.title = q;
+      b.onclick = () => { $("q").value = q; $("f").requestSubmit(); }; box.appendChild(b); });
+    return box; }));
+}
+fetch("/api/samples").then((r) => r.json()).then((d) => { GROUPS = d.groups; SAMPLES = d.samples; renderGroups(); });
+renderTabs();
+
+function marked(text, ranges) {            // ranges: [{start, end, cls}], rendered without innerHTML
+  const out = el("div", "tx"); let pos = 0;
+  ranges.sort((a, b) => a.start - b.start).forEach((r) => { if (r.start < pos) return;
+    out.appendChild(document.createTextNode(text.slice(pos, r.start))); out.appendChild(el("mark", r.cls, text.slice(r.start, r.end))); pos = r.end; });
+  out.appendChild(document.createTextNode(text.slice(pos))); return out;
+}
+function find(text, needle, cls) { if (!needle) return []; const i = text.toLowerCase().indexOf(needle.toLowerCase().trim()); return i < 0 ? [] : [{ start: i, end: i + needle.trim().length, cls }]; }
+
+function render(d) {
+  const bar = $("bar"), group = d.group ? GROUPS.indexOf(d.group) : -1;
+  if (d.known) {
+    bar.replaceChildren(); const tag = el("b", "tag", d.group); tag.style.background = `var(${COLORS[group]})`; bar.appendChild(tag);
+    bar.appendChild(document.createTextNode(`Reference answer: "${d.reference}"   ·   ${d.bertscore ? `BERTScore: non-generative ${d.bertscore.non_generative}, generative ${d.bertscore.generative}` : "(readers-only mode: no generative answer or BERTScore)"}`));
+    bar.appendChild(document.createElement("br"));
+    bar.appendChild(el("span", "badge " + (d.gold_retrieved ? "ok" : "bad"), d.gold_retrieved ? "BM25 found the passage with the answer" : "BM25 missed the passage with the answer"));
+    bar.style.display = "block";
+  } else { bar.style.display = "none"; }
+
+  const ng = d.non_generative, g = d.generative, ps = el("div");
+  d.passages.forEach((p, i) => {
+    const box = el("div", "pass" + (p.is_gold ? " gold" : "")), hd = el("div", "hd");
+    hd.appendChild(el("span", "", `#${i + 1}  ${p.chunk_id}`)); hd.appendChild(el("span", "", `score ${p.score}`));
+    if (p.is_gold) hd.appendChild(el("span", "badge ok", "contains the reference answer"));
+    const ranges = [...(p.chunk_id === ng.chunk_id ? find(p.text, ng.answer, "ng") : []), ...find(p.text, g.answer, "g")];
+    box.appendChild(hd); box.appendChild(marked(p.text, ranges)); ps.appendChild(box);
+  });
+  put($("pass"), ps);
+  // scroll every passage to its highlighted answer so the audience sees it without scrolling
+  document.querySelectorAll("#pass .tx").forEach((tx) => { const m = tx.querySelector("mark"); if (m) tx.scrollTop = Math.max(0, m.offsetTop - 36); });
+
+  const n = el("div"); n.appendChild(el("div", "answer", ng.answer || "(no answer)"));
+  n.appendChild(el("div", "meta", `confidence ${ng.confidence} · ${ng.ms} ms · from ${ng.chunk_id}`)); put($("ng"), n);
+
+  const w = el("div");
+  if (g.mode === "error") { w.appendChild(el("div", "err", g.error)); }
+  else {
+    w.appendChild(el("div", "answer", g.answer));
+    w.appendChild(el("div", "meta", g.mode === "live" ? `live · ${g.ms} ms · ${g.tokens} tokens · $${g.cost_usd.toFixed(5)}` : g.mode));
+  }
+  put($("g"), w);
+}
+
+$("f").onsubmit = async (ev) => {
+  ev.preventDefault(); const q = $("q").value.trim(); if (!q) return;
+  $("go").disabled = true; $("bar").style.display = "none";
+  [["pass", "Retrieving..."], ["ng", "Reading the passages..."], ["g", "Waiting for Nova Lite..."]].forEach(([id, t]) => put($(id), el("div", "spin", t)));
+  try {
+    const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ domain, question: q, saved_only: $("saved").checked }) });
+    const d = await r.json(); if (d.error) throw new Error(d.error); render(d);
+  } catch (e) { ["pass", "ng", "g"].forEach((id) => put($(id), el("div", "err", "Error: " + e.message))); }
+  $("go").disabled = false;
+};
+</script>
+</body>
+</html>

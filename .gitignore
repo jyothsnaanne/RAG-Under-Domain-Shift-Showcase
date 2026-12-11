@@ -1,0 +1,43 @@
+# --- secrets and deployment-specific values (never commit) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.local.json
+!*.local.example.json
+infra/deploy.local.json
+.bedrock_agentcore*
+.aws/
+
+# --- local notes and tooling ---
+CLAUDE.md
+.claude/
+.vscode/
+.idea/
+.DS_Store
+
+# --- python / build output ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.venv-agentcore/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+build/
+dist/
+infra/cdk.out/
+node_modules/
+
+# --- data, models, logs (large, or datasets I may not redistribute) ---
+/data/
+/models/
+/logs/
+*.log
+
+# --- raw model outputs and trial runs (they contain dataset questions and answers; regenerate with the scripts) ---
+results/**/predictions/
+results/trial/
+results/trial-agent/

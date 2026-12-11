@@ -1,0 +1,74 @@
+[
+  {
+    "domain": "squad",
+    "question": "How old most a person be to apply to be an MSP?",
+    "answer": "over the age of 18",
+    "chunk_id": "squad:Scottish_Parliament_35#0",
+    "grounded": true,
+    "tool_calls": 2,
+    "tool_limit_hit": false,
+    "cost_usd": 0.00056082,
+    "http": 200,
+    "seconds": 4.1
+  },
+  {
+    "domain": "squad",
+    "question": "What has to accounted for that causes no net force being the cause of constant velocity motion?",
+    "answer": "kinetic friction",
+    "chunk_id": "squad:Force_17#0",
+    "grounded": true,
+    "tool_calls": 2,
+    "tool_limit_hit": false,
+    "cost_usd": 0.0003861,
+    "http": 200,
+    "seconds": 4.7
+  },
+  {
+    "domain": "squad",
+    "question": "How far is Fresno City College from the Tower District?",
+    "answer": "one-half mile",
+    "chunk_id": "squad:Fresno,_California_9#0",
+    "grounded": true,
+    "tool_calls": 2,
+    "tool_limit_hit": false,
+    "cost_usd": 0.00037638,
+    "http": 200,
+    "seconds": 3.8
+  },
+  {
+    "domain": "covidqa",
+    "question": "What is the main cause of HIV-1 infection in children?",
+    "answer": "mother-to-child transmission (MTCT) during pregnancy, delivery, or breastfeeding",
+    "chunk_id": "covidqa:630#2",
+    "grounded": true,
+    "tool_calls": 3,
+    "tool_limit_hit": false,
+    "cost_usd": 0.0009354000000000001,
+    "http": 200,
+    "seconds": 5.8
+  },
+  {
+    "domain": "covidqa",
+    "question": "What plays the crucial role in the Mother to Child Transmission of HIV-1 and what increases the risk",
+    "answer": "I don't know",
+    "chunk_id": null,
+    "grounded": false,
+    "tool_calls": 7,
+    "tool_limit_hit": true,
+    "cost_usd": 0.00169332,
+    "http": 200,
+    "seconds": 8.8
+  },
+  {
+    "domain": "covidqa",
+    "question": "How many children were infected by HIV-1 in 2008-2009, worldwide?",
+    "answer": "I don't know",
+    "chunk_id": null,
+    "grounded": false,
+    "tool_calls": 2,
+    "tool_limit_hit": false,
+    "cost_usd": 0.0009717,
+    "http": 200,
+    "seconds": 6.2
+  }
+]

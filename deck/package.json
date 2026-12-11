@@ -1,0 +1,1 @@
+{"name":"rag-domain-shift-deck","private":true,"description":"Builds the slide deck (deck/build_deck.js)","license":"UNLICENSED","dependencies":{"pptxgenjs":"^4.0.1"}}

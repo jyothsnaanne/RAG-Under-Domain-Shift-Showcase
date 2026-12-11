@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG vs Agent demo</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1b1f24; --muted:#5b6570; --line:#d9dee4; --rag:#2f6fb2; --agent:#c4651a; --ok:#1f7a3d; --bad:#b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12161b; --card:#1b2128; --ink:#e8ecf0; --muted:#9aa5b1; --line:#2e3742; --rag:#6aa5e6; --agent:#f0914d; --ok:#5cc07d; --bad:#ff8b82; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:1.5rem; margin:0 0 4px; } .sub { color:var(--muted); margin:0 0 20px; }
+  form { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  input[type=text] { flex:1 1 420px; padding:10px 12px; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:8px; }
+  select, button { padding:10px 14px; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:8px; }
+  button.go { background:var(--ink); color:var(--bg); border-color:var(--ink); cursor:pointer; } button:disabled { opacity:.5; cursor:wait; }
+  .samples { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; } .samples button { font-size:.85rem; padding:6px 10px; cursor:pointer; color:var(--muted); }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; } @media (max-width:760px) { .cols { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; min-height:180px; }
+  .card h2 { font-size:1rem; margin:0 0 2px; } .card.rag h2 { color:var(--rag); } .card.agent h2 { color:var(--agent); }
+  .note { color:var(--muted); font-size:.85rem; margin:0 0 10px; }
+  .answer { font-size:1.25rem; font-weight:600; margin:8px 0; overflow-wrap:anywhere; }
+  .meta { color:var(--muted); font-size:.85rem; } .src { margin-top:10px; padding:8px 10px; border-left:3px solid var(--line); color:var(--muted); font-size:.85rem; overflow-wrap:anywhere; }
+  .badge { display:inline-block; font-size:.78rem; padding:1px 8px; border-radius:99px; border:1px solid currentColor; margin-right:6px; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  ol.steps { margin:10px 0 0; padding-left:20px; font-size:.88rem; } ol.steps li { margin-bottom:3px; overflow-wrap:anywhere; }
+  .spin { color:var(--muted); } .err { color:var(--bad); }
+  footer { margin-top:24px; color:var(--muted); font-size:.82rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Plain RAG vs agent</h1>
+  <p class="sub">Same question, two systems on AWS: Bedrock Knowledge Base + Nova Lite (left) and a Strands agent on AgentCore that checks its own answer (right).</p>
+  <form id="f">
+    <input id="q" type="text" maxlength="500" placeholder="Ask a question about the documents" required>
+    <select id="c" aria-label="Document collection"><option value="medical">COVID-19 papers</option><option value="wikipedia">Wikipedia</option></select>
+    <button class="go" id="go" type="submit">Ask both</button>
+  </form>
+  <div class="samples" id="samples"></div>
+  <div class="cols">
+    <section class="card rag" aria-live="polite"><h2>Plain RAG</h2><p class="note">Retrieve 5 passages, answer once</p><div id="rag" class="meta">Waiting for a question.</div></section>
+    <section class="card agent" aria-live="polite"><h2>Agent</h2><p class="note">Plans, searches, checks, then answers or says "I don't know"</p><div id="agent" class="meta">Waiting for a question.</div></section>
+  </div>
+  <footer>Answers come only from the indexed test passages (SQuAD and COVID-QA), so questions outside them correctly end in "I don't know". Cost is computed from a price table, about 0.01 cents per question for RAG.</footer>
+</main>
+<script>
+const SAMPLES = __SAMPLES__;
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+SAMPLES.forEach(([coll, q]) => { const b = el("button", "", q.length > 60 ? q.slice(0, 57) + "..." : q); b.type = "button";
+  b.onclick = () => { $("q").value = q; $("c").value = coll; $("f").requestSubmit(); }; $("samples").appendChild(b); });
+
+function show(box, node) { box.replaceChildren(node); }
+function render(kind, data, secs) {
+  const box = $(kind), wrap = el("div");
+  if (data.error) { wrap.appendChild(el("div", "err", "Error: " + data.error)); return show(box, wrap); }
+  const abst = /^i don'?t know/i.test(data.answer || "");
+  wrap.appendChild(el("div", "answer", data.answer || "(no answer)"));
+  const meta = el("div", "meta");
+  if (kind === "agent") {
+    const g = el("span", "badge " + (data.grounded ? "ok" : (abst ? "" : "bad")), data.grounded ? "grounded" : (abst ? "abstained" : "not grounded"));
+    meta.appendChild(g);
+    meta.appendChild(document.createTextNode(`${data.tool_calls} tool calls · ${secs.toFixed(1)} s · $${(data.cost_usd || 0).toFixed(5)}` + (data.tool_limit_hit ? " · hit the 8-call limit" : "")));
+  } else {
+    const u = data.usage || {}; meta.textContent = `${secs.toFixed(1)} s · ${u.input_tokens || 0} input tokens · $${(u.cost_usd || 0).toFixed(5)}`;
+  }
+  wrap.appendChild(meta);
+  const cid = kind === "agent" ? data.chunk_id : data.source_chunk_id;
+  const src = (data.sources || []).find((s) => s.chunk_id === cid);
+  if (cid) { const s = el("div", "src"); s.appendChild(el("strong", "", cid)); if (src) s.appendChild(document.createTextNode(": " + src.text.slice(0, 260) + "...")); wrap.appendChild(s); }
+  if (kind === "agent" && Array.isArray(data.trace) && data.trace.length) {
+    const ol = el("ol", "steps");
+    data.trace.forEach((t) => {
+      let text = t.tool;
+      if (t.tool === "search") text = `search_documents: "${t.query}" (${(t.chunk_ids || []).length} passages)`;
+      else if (t.tool === "extract") text = `extract_answer_span: reader says "${t.answer}"`;
+      else if (t.tool === "check") text = `check_grounding on ${t.chunk_id}: ${t.verdict} (${Math.round((t.score || 0) * 100)}% of the answer is in the passage)`;
+      ol.appendChild(el("li", "", text));
+    });
+    wrap.appendChild(ol);
+  }
+  show(box, wrap);
+}
+async function ask(system, q, coll) {
+  const t0 = performance.now();
+  try {
+    const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ system, question: q, collection: coll }) });
+    render(system, await r.json(), (performance.now() - t0) / 1000);
+  } catch (e) { render(system, { error: "request failed" }, 0); }
+}
+$("f").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const q = $("q").value.trim(), coll = $("c").value; if (!q) return;
+  $("go").disabled = true;
+  show($("rag"), el("div", "spin", "Searching and answering...")); show($("agent"), el("div", "spin", "The agent is working (about 4 s, first call up to 15 s)..."));
+  await Promise.all([ask("rag", q, coll), ask("agent", q, coll)]);
+  $("go").disabled = false;
+};
+</script>
+</body>
+</html>

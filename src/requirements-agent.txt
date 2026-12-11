@@ -1,0 +1,8 @@
+# Dependencies for the AgentCore Runtime container (see docs/DEPLOYMENT.md, step 6)
+# Pinned to the versions the agent was tested with: the tool-call cap relies on Strands' agent.cancel() and hooks.
+strands-agents==1.65.0
+bedrock-agentcore==1.26.1
+boto3>=1.40
+pydantic>=2
+numpy>=1.24
+rank-bm25>=0.2.2
